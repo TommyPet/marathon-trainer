@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathon Trainer — Log Workout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="/" class="logo"><span class="logo-dot"></span>MARATHON</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+    <a href="/log.html" class="nav-link" data-page="log">Log</a>
+    <a href="/plan.html" class="nav-link" data-page="plan">Training Plan</a>
+    <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav">
+  <a href="/" class="bottom-link" data-page="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dash
+  </a>
+  <a href="/log.html" class="bottom-link" data-page="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Log
+  </a>
+  <a href="/plan.html" class="bottom-link" data-page="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Plan
+  </a>
+  <a href="/settings.html" class="bottom-link" data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    Settings
+  </a>
+</nav>
+
+<!-- LOG WORKOUT -->
+<div class="page active">
+  <div class="page-title">LOG WORKOUT</div>
+  <div class="page-sub">// manual entry or import from garmin</div>
+
+  <!-- Success Banner -->
+  <div id="success-banner" class="card" style="display:none; border-color:var(--accent); border-left-width:3px; background:var(--accent-dim2); margin-bottom:16px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:18px;">WORKOUT SAVED</span>
+      <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-dim);">successfully logged</span>
+    </div>
+    <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:12px;">
+      <a href="/" style="color:var(--accent);">View on Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Manual Entry Form -->
+  <div class="card">
+    <h3 style="margin-bottom:16px">MANUAL ENTRY</h3>
+    <form id="workout-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="field-date" required>
+        </div>
+        <div class="form-group">
+          <label>Activity Type</label>
+          <select id="field-type" required>
+            <option value="run">Run</option>
+            <option value="bike">Bike</option>
+            <option value="swim">Swim</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Distance (km)</label>
+          <input type="number" id="field-distance" placeholder="0.0" step="0.1" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>Duration (min)</label>
+          <input type="number" id="field-duration" placeholder="0" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>Avg Heart Rate (bpm)</label>
+          <input type="number" id="field-hr" placeholder="optional" min="0" max="250">
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="field-notes" placeholder="How did it feel? Any issues?"></textarea>
+        </div>
+      </div>
+      <div id="form-error" style="display:none; color:var(--red); font-family:'DM Mono',monospace; font-size:12px; margin-bottom:12px;"></div>
+      <div class="row">
+        <button type="submit" class="btn btn-primary">Save Workout</button>
+        <button type="reset" class="btn btn-ghost">Clear</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="section-divider">or import file</div>
+
+  <!-- Upload Zone -->
+  <div class="upload-zone" id="upload-zone">
+    <div class="upload-icon">&#128194;</div>
+    <div class="upload-title">DROP .FIT OR .GPX FILE</div>
+    <div class="upload-sub">Exported from Garmin Connect &middot; drag &amp; drop or click to browse</div>
+    <div style="margin-top:16px">
+      <button type="button" class="btn btn-ghost" style="font-size:11px" id="browse-btn">Browse Files</button>
+    </div>
+    <input type="file" id="file-input" accept=".fit,.gpx" style="display:none;">
+  </div>
+
+  <!-- Preview Card (hidden by default) -->
+  <div id="preview-card" class="card mt-16" style="display:none; border-color:var(--accent); border-left-width:3px; background:var(--accent-dim2);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span id="preview-badge"></span>
+      <span id="preview-filename" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim)"></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+      <div><div class="stat-label">Date</div><div class="data-num" id="preview-date">--</div></div>
+      <div><div class="stat-label">Distance</div><div class="data-num" id="preview-distance">--</div></div>
+      <div><div class="stat-label">Duration</div><div class="data-num" id="preview-duration">--</div></div>
+      <div><div class="stat-label">Avg HR</div><div class="data-num" id="preview-hr">--</div></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-primary" id="confirm-save-btn">Confirm &amp; Save</button>
+      <button type="button" class="btn btn-ghost" id="discard-btn">Discard</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Set default date to today
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('field-date').value = today;
+
+  const form = document.getElementById('workout-form');
+  const formError = document.getElementById('form-error');
+  const successBanner = document.getElementById('success-banner');
+  const uploadZone = document.getElementById('upload-zone');
+  const fileInput = document.getElementById('file-input');
+  const browseBtn = document.getElementById('browse-btn');
+  const previewCard = document.getElementById('preview-card');
+  const confirmBtn = document.getElementById('confirm-save-btn');
+  const discardBtn = document.getElementById('discard-btn');
+
+  let parsedData = null;
+  let successTimeout = null;
+
+  // ── Show / hide helpers ──
+  function showError(msg) {
+    formError.textContent = msg;
+    formError.style.display = 'block';
+  }
+
+  function hideError() {
+    formError.style.display = 'none';
+    formError.textContent = '';
+  }
+
+  function showSuccess() {
+    successBanner.style.display = 'block';
+    successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (successTimeout) clearTimeout(successTimeout);
+    successTimeout = setTimeout(() => {
+      successBanner.style.display = 'none';
+    }, 5000);
+  }
+
+  // ── Manual Form Submit ──
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+
+    const date = document.getElementById('field-date').value;
+    const type = document.getElementById('field-type').value;
+    const distance_km = parseFloat(document.getElementById('field-distance').value);
+    const duration_min = parseInt(document.getElementById('field-duration').value, 10);
+    const hrVal = document.getElementById('field-hr').value;
+    const avg_heart_rate = hrVal ? parseInt(hrVal, 10) : null;
+    const notes = document.getElementById('field-notes').value.trim();
+
+    if (!date || !type || isNaN(distance_km) || isNaN(duration_min)) {
+      showError('Please fill in all required fields (date, type, distance, duration).');
+      return;
+    }
+
+    const payload = {
+      date,
+      type,
+      distance_km,
+      duration_min,
+      source: 'manual',
+    };
+    if (avg_heart_rate) payload.avg_heart_rate = avg_heart_rate;
+    if (notes) payload.notes = notes;
+
+    try {
+      await api.post('/api/workouts', payload);
+      form.reset();
+      document.getElementById('field-date').value = today;
+      showSuccess();
+    } catch (err) {
+      showError(err.message || 'Failed to save workout. Please try again.');
+    }
+  });
+
+  // ── Clear resets error too ──
+  form.addEventListener('reset', () => {
+    hideError();
+    // Restore default date after reset fires
+    setTimeout(() => {
+      document.getElementById('field-date').value = today;
+    }, 0);
+  });
+
+  // ── File Upload ──
+  browseBtn.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('click', (e) => {
+    if (e.target === browseBtn || browseBtn.contains(e.target)) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      handleFile(fileInput.files[0]);
+    }
+  });
+
+  // ── Drag and Drop ──
+  uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadZone.style.borderColor = 'var(--accent)';
+    uploadZone.style.background = 'var(--accent-dim2)';
+  });
+
+  uploadZone.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadZone.style.borderColor = '';
+    uploadZone.style.background = '';
+  });
+
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadZone.style.borderColor = '';
+    uploadZone.style.background = '';
+    if (e.dataTransfer.files.length > 0) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  async function handleFile(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext !== 'fit' && ext !== 'gpx') {
+      showError('Unsupported file type. Please upload a .fit or .gpx file.');
+      return;
+    }
+
+    hideError();
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const result = await api.upload('/api/import', formData);
+      parsedData = result;
+      showPreview(result, file.name);
+    } catch (err) {
+      showError(err.message || 'Failed to parse file. Please try again.');
+    }
+
+    // Reset file input so the same file can be re-selected
+    fileInput.value = '';
+  }
+
+  function showPreview(data, filename) {
+    const type = data.type || 'run';
+    document.getElementById('preview-badge').innerHTML = typeBadge(type);
+    document.getElementById('preview-filename').textContent = 'Parsed from ' + filename;
+    document.getElementById('preview-date').textContent = data.date
+      ? new Date(data.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+      : '--';
+    document.getElementById('preview-distance').textContent =
+      data.distance_km != null ? data.distance_km.toFixed(1) + ' km' : '--';
+    document.getElementById('preview-duration').textContent =
+      data.duration_min != null ? formatDuration(data.duration_min) : '--';
+    document.getElementById('preview-hr').textContent =
+      data.avg_heart_rate ? data.avg_heart_rate + ' bpm' : '--';
+
+    previewCard.style.display = 'block';
+    previewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ── Preview: Confirm & Save ──
+  confirmBtn.addEventListener('click', async () => {
+    if (!parsedData) return;
+
+    const payload = {
+      date: parsedData.date,
+      type: parsedData.type || 'run',
+      distance_km: parsedData.distance_km,
+      duration_min: parsedData.duration_min,
+      source: parsedData.source || 'file',
+    };
+    if (parsedData.avg_heart_rate) payload.avg_heart_rate = parsedData.avg_heart_rate;
+    if (parsedData.notes) payload.notes = parsedData.notes;
+
+    try {
+      await api.post('/api/workouts', payload);
+      previewCard.style.display = 'none';
+      parsedData = null;
+      showSuccess();
+    } catch (err) {
+      showError(err.message || 'Failed to save imported workout.');
+    }
+  });
+
+  // ── Preview: Discard ──
+  discardBtn.addEventListener('click', () => {
+    previewCard.style.display = 'none';
+    parsedData = null;
+  });
+});
+</script>
+</body>
+</html>

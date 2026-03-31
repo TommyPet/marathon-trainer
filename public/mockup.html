@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathon Trainer — Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0B0B0B;
+    --surface: #141414;
+    --surface-2: #1C1C1C;
+    --surface-3: #242424;
+    --border: #2C2C2C;
+    --accent: #C9F731;
+    --accent-dim: rgba(201,247,49,0.12);
+    --accent-dim2: rgba(201,247,49,0.06);
+    --text: #F0F0F0;
+    --text-dim: #888;
+    --text-dimmer: #4A4A4A;
+    --red: #FF4545;
+    --red-dim: rgba(255,69,69,0.12);
+    --blue: #4FA8FF;
+    --blue-dim: rgba(79,168,255,0.12);
+    --green: #C9F731;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── TOP NAV (desktop) ── */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; animation: pulse 2s ease-in-out infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    border: none;
+    background: none;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-link:hover { color: var(--text); background: var(--surface-2); }
+  .nav-link.active { color: var(--accent); background: var(--accent-dim); }
+
+  /* ── BOTTOM NAV (mobile) ── */
+  .bottomnav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 100;
+    padding: 0 8px;
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  .bottom-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 16px;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+    text-transform: uppercase;
+  }
+
+  .bottom-link svg { width: 20px; height: 20px; }
+  .bottom-link.active { color: var(--accent); }
+
+  /* ── PAGE WRAPPER ── */
+  .page { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; padding-bottom: 80px; }
+  .page.active { display: block; }
+
+  @media (max-width: 640px) {
+    .page { padding: 16px; padding-bottom: 80px; }
+    .topnav .nav-links { display: none; }
+    .bottomnav { display: flex; }
+    .topnav { padding: 0 16px; }
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .page-sub {
+    color: var(--text-dim);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 28px;
+  }
+
+  h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+
+  .card-sm { padding: 16px; }
+
+  /* ── STAT GRID ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 800px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 400px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .stat-value.accent { color: var(--accent); }
+  .stat-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ── CHART GRID ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 700px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .chart-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  .chart-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  /* ── RECENT WORKOUTS TABLE ── */
+  .workouts-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .workouts-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .workout-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 80px 80px 80px 60px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.1s;
+  }
+
+  .workout-row:last-child { border-bottom: none; }
+  .workout-row:hover { background: var(--surface-2); }
+
+  .workout-row.header-row {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    font-family: 'DM Mono', monospace;
+    padding-bottom: 10px;
+  }
+
+  .workout-row.header-row:hover { background: none; }
+
+  @media (max-width: 600px) {
+    .workout-row {
+      grid-template-columns: 80px 1fr 70px 70px;
+    }
+    .workout-row > *:nth-child(5),
+    .workout-row > *:nth-child(6) { display: none; }
+  }
+
+  .type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .type-run { background: var(--accent-dim); color: var(--accent); }
+  .type-bike { background: var(--blue-dim); color: var(--blue); }
+  .type-swim { background: rgba(79,255,230,0.1); color: #4FFFE6; }
+
+  .data-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .data-dim {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── COUNTDOWN ── */
+  .countdown-banner {
+    background: linear-gradient(135deg, var(--surface) 0%, #111 100%);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .countdown-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .countdown-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .countdown-suffix {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .progress-ring-wrap { position: relative; display: flex; align-items: center; gap: 16px; }
+
+  .progress-meta { display: flex; flex-direction: column; gap: 8px; }
+  .progress-stat { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-dim); }
+  .progress-stat span { color: var(--text); }
+
+  /* ── LOG PAGE ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    font-family: 'DM Mono', monospace;
+  }
+
+  input, select, textarea {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  select option { background: var(--surface-2); }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0B0B0B;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: #D8FF50; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,247,49,0.25); }
+
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); background: var(--surface-3); }
+
+  .btn-danger {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid rgba(255,69,69,0.2);
+  }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface-2);
+    margin-top: 16px;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim2);
+  }
+
+  .upload-icon { font-size: 32px; margin-bottom: 12px; }
+  .upload-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 6px; }
+  .upload-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dimmer); }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+    color: var(--text-dimmer);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── PLAN PAGE ── */
+  .plan-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .plan-row {
+    display: grid;
+    grid-template-columns: 50px 80px 1fr 100px 100px 90px 120px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    gap: 8px;
+    transition: background 0.1s;
+  }
+
+  @media (max-width: 700px) {
+    .plan-row {
+      grid-template-columns: 40px 60px 1fr 80px 80px;
+    }
+    .plan-row > *:nth-child(6),
+    .plan-row > *:nth-child(7) { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .plan-row {
+      grid-template-columns: 36px 1fr 70px 70px;
+    }
+    .plan-row > *:nth-child(2),
+    .plan-row > *:nth-child(6),
+    .plan-row > *:nth-child(7) { display: none; }
+  }
+
+  .plan-row:hover { background: var(--surface-2); }
+  .plan-row.header-row { background: var(--surface-2); }
+  .plan-row.header-row:hover { background: var(--surface-2); }
+  .plan-row.header-row > * {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .plan-row.current-week {
+    background: var(--accent-dim2);
+    border-left: 2px solid var(--accent);
+  }
+
+  .week-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--text-dim);
+  }
+
+  .week-num.current { color: var(--accent); }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .status-on { background: var(--accent-dim); color: var(--accent); }
+  .status-behind { background: var(--red-dim); color: var(--red); }
+  .status-ahead { background: var(--blue-dim); color: var(--blue); }
+  .status-pending { background: var(--surface-3); color: var(--text-dimmer); }
+
+  .intensity-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .int-easy { background: rgba(100,200,100,0.1); color: #6DC86D; }
+  .int-moderate { background: rgba(255,180,50,0.1); color: #FFB432; }
+  .int-hard { background: var(--red-dim); color: var(--red); }
+
+  /* ── CLAUDE PANEL ── */
+  .claude-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .claude-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .claude-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+
+  .ai-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .claude-body {
+    padding: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    min-height: 120px;
+  }
+
+  .claude-body strong { color: var(--accent); font-weight: 500; }
+
+  .claude-footer {
+    display: flex;
+    gap: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  /* ── SETTINGS PAGE ── */
+  .settings-section {
+    margin-bottom: 24px;
+  }
+
+  .settings-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .key-input-wrap {
+    position: relative;
+  }
+
+  .key-input-wrap input {
+    padding-right: 80px;
+  }
+
+  .key-reveal {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--surface-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .prompt-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .garmin-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .garmin-info { display: flex; flex-direction: column; gap: 4px; }
+  .garmin-label { font-size: 12px; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+  .garmin-status { font-size: 11px; color: var(--text-dimmer); font-family: 'DM Mono', monospace; }
+  .coming-soon { font-size: 10px; padding: 3px 8px; border-radius: 4px; background: var(--surface-3); color: var(--text-dimmer); font-family: 'DM Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── MISC ── */
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  .mt-16 { margin-top: 16px; }
+  .mt-20 { margin-top: 20px; }
+  .mb-16 { margin-bottom: 16px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #444; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    MARATHON
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('dashboard', this)">Dashboard</button>
+    <button class="nav-link" onclick="showPage('log', this)">Log</button>
+    <button class="nav-link" onclick="showPage('plan', this)">Training Plan</button>
+    <button class="nav-link" onclick="showPage('settings', this)">Settings</button>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav">
+  <button class="bottom-link active" onclick="showPage('dashboard', this, true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dash
+  </button>
+  <button class="bottom-link" onclick="showPage('log', this, true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Log
+  </button>
+  <button class="bottom-link" onclick="showPage('plan', this, true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Plan
+  </button>
+  <button class="bottom-link" onclick="showPage('settings', this, true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════ DASHBOARD ═══════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="page-title">DASHBOARD</div>
+  <div class="page-sub">// week 7 of 16 &nbsp;·&nbsp; berlin marathon &nbsp;·&nbsp; 2026-09-27</div>
+
+  <!-- Countdown -->
+  <div class="countdown-banner">
+    <div>
+      <div class="countdown-label">Days to Marathon</div>
+      <div class="countdown-num">180</div>
+      <div class="countdown-suffix">// Berlin Marathon · 27 Sep 2026</div>
+    </div>
+    <div class="progress-ring-wrap">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="30" fill="none" stroke="#2C2C2C" stroke-width="5"/>
+        <circle cx="36" cy="36" r="30" fill="none" stroke="#C9F731" stroke-width="5"
+          stroke-dasharray="188.5"
+          stroke-dashoffset="108"
+          stroke-linecap="round"
+          transform="rotate(-90 36 36)"/>
+        <text x="36" y="41" text-anchor="middle" font-family="Bebas Neue" font-size="16" fill="#F0F0F0">43%</text>
+      </svg>
+      <div class="progress-meta">
+        <div class="progress-stat">Plan: <span>week 7/16</span></div>
+        <div class="progress-stat">Status: <span style="color:var(--accent)">on track</span></div>
+        <div class="progress-stat">Phase: <span>base build</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">This Week</div>
+      <div class="stat-value">42<span style="font-size:20px;color:var(--text-dim)">km</span></div>
+      <div class="stat-unit">↑ 12% vs last week</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Weekly Target</div>
+      <div class="stat-value accent">48<span style="font-size:20px">km</span></div>
+      <div class="stat-unit">6km remaining</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Heart Rate</div>
+      <div class="stat-value">142<span style="font-size:16px;color:var(--text-dim)">bpm</span></div>
+      <div class="stat-unit">zone 2 · good aerobic base</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total This Plan</div>
+      <div class="stat-value">287<span style="font-size:20px;color:var(--text-dim)">km</span></div>
+      <div class="stat-unit">across 7 weeks</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">WEEKLY MILEAGE</div>
+        <div class="chart-badge">8 WEEKS</div>
+      </div>
+      <div style="position:relative;height:160px;"><canvas id="mileageChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">AVG HEART RATE</div>
+        <div class="chart-badge">8 WEEKS</div>
+      </div>
+      <div style="position:relative;height:160px;"><canvas id="hrChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Recent Workouts -->
+  <div class="workouts-card">
+    <div class="workouts-header">
+      <h3>RECENT WORKOUTS</h3>
+      <button class="btn btn-ghost" onclick="showPage('log', document.querySelector('.nav-link:nth-child(2)'))">+ LOG</button>
+    </div>
+    <div class="workout-row header-row">
+      <div>Date</div><div>Type</div><div>Distance</div><div>Duration</div><div>Avg HR</div><div>Source</div>
+    </div>
+    <div class="workout-row">
+      <div class="data-dim">Mar 30</div>
+      <div><span class="type-badge type-run">▶ Run</span></div>
+      <div class="data-num">18.4 km</div>
+      <div class="data-num">1h 52m</div>
+      <div class="data-num">138 bpm</div>
+      <div class="data-dim" style="font-size:10px">garmin</div>
+    </div>
+    <div class="workout-row">
+      <div class="data-dim">Mar 28</div>
+      <div><span class="type-badge type-run">▶ Run</span></div>
+      <div class="data-num">10.2 km</div>
+      <div class="data-num">58m</div>
+      <div class="data-num">145 bpm</div>
+      <div class="data-dim" style="font-size:10px">.fit</div>
+    </div>
+    <div class="workout-row">
+      <div class="data-dim">Mar 26</div>
+      <div><span class="type-badge type-bike">◈ Bike</span></div>
+      <div class="data-num">32.0 km</div>
+      <div class="data-num">1h 08m</div>
+      <div class="data-num">131 bpm</div>
+      <div class="data-dim" style="font-size:10px">.fit</div>
+    </div>
+    <div class="workout-row">
+      <div class="data-dim">Mar 24</div>
+      <div><span class="type-badge type-run">▶ Run</span></div>
+      <div class="data-num">8.0 km</div>
+      <div class="data-num">44m</div>
+      <div class="data-num">152 bpm</div>
+      <div class="data-dim" style="font-size:10px">manual</div>
+    </div>
+    <div class="workout-row">
+      <div class="data-dim">Mar 22</div>
+      <div><span class="type-badge type-swim">~ Swim</span></div>
+      <div class="data-num">2.0 km</div>
+      <div class="data-num">42m</div>
+      <div class="data-num">—</div>
+      <div class="data-dim" style="font-size:10px">manual</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ LOG ═══════════════════════════════════ -->
+<div id="page-log" class="page">
+  <div class="page-title">LOG WORKOUT</div>
+  <div class="page-sub">// manual entry or import from garmin</div>
+
+  <div class="card">
+    <h3 style="margin-bottom:16px">MANUAL ENTRY</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" value="2026-03-31">
+      </div>
+      <div class="form-group">
+        <label>Activity Type</label>
+        <select>
+          <option>Run</option>
+          <option>Bike</option>
+          <option>Swim</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Distance (km)</label>
+        <input type="number" placeholder="0.0" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>Duration (min)</label>
+        <input type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Avg Heart Rate (bpm)</label>
+        <input type="number" placeholder="optional">
+      </div>
+      <div class="form-group">
+        <label>Source</label>
+        <select>
+          <option>Manual</option>
+          <option>.fit file</option>
+          <option>.gpx file</option>
+          <option>Garmin Sync</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea placeholder="How did it feel? Any issues?"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary">Save Workout</button>
+      <button class="btn btn-ghost">Clear</button>
+    </div>
+  </div>
+
+  <div class="section-divider">or import file</div>
+
+  <div class="upload-zone" onclick="this.style.borderColor='var(--accent)'">
+    <div class="upload-icon">📂</div>
+    <div class="upload-title">DROP .FIT OR .GPX FILE</div>
+    <div class="upload-sub">Exported from Garmin Connect · drag & drop or click to browse</div>
+    <div style="margin-top:16px">
+      <button class="btn btn-ghost" style="font-size:11px">Browse Files</button>
+    </div>
+  </div>
+
+  <div class="card mt-16" style="border-color: var(--accent); border-left-width: 3px; background: var(--accent-dim2);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span class="type-badge type-run">▶ Run</span>
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim)">Parsed from morning_run.fit</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+      <div><div class="stat-label">Date</div><div class="data-num">Mar 30, 2026</div></div>
+      <div><div class="stat-label">Distance</div><div class="data-num">18.4 km</div></div>
+      <div><div class="stat-label">Duration</div><div class="data-num">1h 52m</div></div>
+      <div><div class="stat-label">Avg HR</div><div class="data-num">138 bpm</div></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary">Confirm & Save</button>
+      <button class="btn btn-ghost">Discard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ PLAN ═══════════════════════════════════ -->
+<div id="page-plan" class="page">
+  <div class="page-title">TRAINING PLAN</div>
+  <div class="page-sub">// 16-week marathon program · adaptive · claude-powered</div>
+
+  <div class="plan-table-wrap mb-16">
+    <div class="plan-row header-row">
+      <div>Wk</div><div>Dates</div><div>Focus</div><div>Target km</div><div>Long Run</div><div>Intensity</div><div>Status</div>
+    </div>
+
+    <!-- Past weeks -->
+    <div class="plan-row">
+      <div class="week-num">1</div>
+      <div class="data-dim" style="font-size:11px">Feb 10–16</div>
+      <div class="data-dim">Base / Aerobic foundation</div>
+      <div class="data-num">32 km</div>
+      <div class="data-num">14 km</div>
+      <div><span class="intensity-pill int-easy">Easy</span></div>
+      <div><span class="status-badge status-on">✓ on track</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num">2</div>
+      <div class="data-dim" style="font-size:11px">Feb 17–23</div>
+      <div class="data-dim">Base build</div>
+      <div class="data-num">36 km</div>
+      <div class="data-num">16 km</div>
+      <div><span class="intensity-pill int-easy">Easy</span></div>
+      <div><span class="status-badge status-on">✓ on track</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num">3</div>
+      <div class="data-dim" style="font-size:11px">Feb 24–Mar 2</div>
+      <div class="data-dim">Endurance + tempo intro</div>
+      <div class="data-num">40 km</div>
+      <div class="data-num">18 km</div>
+      <div><span class="intensity-pill int-moderate">Moderate</span></div>
+      <div><span class="status-badge status-behind">✗ behind</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num">4</div>
+      <div class="data-dim" style="font-size:11px">Mar 3–9</div>
+      <div class="data-dim">Recovery week</div>
+      <div class="data-num">28 km</div>
+      <div class="data-num">12 km</div>
+      <div><span class="intensity-pill int-easy">Easy</span></div>
+      <div><span class="status-badge status-on">✓ on track</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num">5</div>
+      <div class="data-dim" style="font-size:11px">Mar 10–16</div>
+      <div class="data-dim">Threshold + volume build</div>
+      <div class="data-num">44 km</div>
+      <div class="data-num">20 km</div>
+      <div><span class="intensity-pill int-moderate">Moderate</span></div>
+      <div><span class="status-badge status-ahead">↑ ahead</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num">6</div>
+      <div class="data-dim" style="font-size:11px">Mar 17–23</div>
+      <div class="data-dim">Threshold work</div>
+      <div class="data-num">46 km</div>
+      <div class="data-num">22 km</div>
+      <div><span class="intensity-pill int-hard">Hard</span></div>
+      <div><span class="status-badge status-on">✓ on track</span></div>
+    </div>
+
+    <!-- Current week -->
+    <div class="plan-row current-week">
+      <div class="week-num current">7</div>
+      <div class="data-dim" style="font-size:11px">Mar 24–30</div>
+      <div style="color:var(--accent);font-size:13px;font-family:'DM Sans',sans-serif;">← Current · Aerobic peak</div>
+      <div class="data-num">48 km</div>
+      <div class="data-num">24 km</div>
+      <div><span class="intensity-pill int-moderate">Moderate</span></div>
+      <div><span class="status-badge status-on">✓ on track</span></div>
+    </div>
+
+    <!-- Future weeks -->
+    <div class="plan-row">
+      <div class="week-num" style="color:var(--text-dimmer)">8</div>
+      <div class="data-dim" style="font-size:11px">Mar 31–Apr 6</div>
+      <div class="data-dim">Recovery week</div>
+      <div class="data-num">32 km</div>
+      <div class="data-num">16 km</div>
+      <div><span class="intensity-pill int-easy">Easy</span></div>
+      <div><span class="status-badge status-pending">pending</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num" style="color:var(--text-dimmer)">9</div>
+      <div class="data-dim" style="font-size:11px">Apr 7–13</div>
+      <div class="data-dim">Speed + long run</div>
+      <div class="data-num">52 km</div>
+      <div class="data-num">26 km</div>
+      <div><span class="intensity-pill int-hard">Hard</span></div>
+      <div><span class="status-badge status-pending">pending</span></div>
+    </div>
+    <div class="plan-row">
+      <div class="week-num" style="color:var(--text-dimmer)">10–16</div>
+      <div class="data-dim" style="font-size:11px">Apr–Sep</div>
+      <div class="data-dim">Peak training + taper</div>
+      <div class="data-num">↑ 60km</div>
+      <div class="data-num">→ 32km</div>
+      <div><span class="intensity-pill int-hard">Hard</span></div>
+      <div><span class="status-badge status-pending">pending</span></div>
+    </div>
+  </div>
+
+  <!-- Claude Panel -->
+  <div class="claude-panel">
+    <div class="claude-header">
+      <div class="claude-title">
+        <span class="ai-dot"></span>
+        CLAUDE COACH
+      </div>
+      <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dimmer)">Last updated: Mar 30</span>
+    </div>
+    <div class="claude-body">
+      <strong>Week 7 analysis:</strong> Your aerobic base is developing well. Average HR of 138bpm on Sunday's 18.4km long run suggests strong zone 2 efficiency — that's excellent for marathon prep at this stage.<br><br>
+      <strong>Concern:</strong> Week 3 showed a training gap. I've adjusted weeks 9–11 to gradually recover that volume without overloading you. The hard week originally planned for week 9 is shifted to week 10.<br><br>
+      <strong>Recommendation:</strong> This week's long run should stay easy (target HR &lt;145bpm). Resist the urge to push pace — you're ahead on volume but heart rate data suggests you may still be carrying fatigue from week 6.
+    </div>
+    <div class="claude-footer">
+      <button class="btn btn-primary">Ask Claude</button>
+      <button class="btn btn-ghost">Refresh Analysis</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ SETTINGS ═══════════════════════════════════ -->
+<div id="page-settings" class="page">
+  <div class="page-title">SETTINGS</div>
+  <div class="page-sub">// api keys · marathon config · integrations</div>
+
+  <!-- Marathon Config -->
+  <div class="settings-section">
+    <div class="settings-title">MARATHON CONFIG</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Marathon Date</label>
+        <input type="date" value="2026-09-27">
+      </div>
+      <div class="form-group">
+        <label>Marathon Name</label>
+        <input type="text" value="Berlin Marathon 2026">
+      </div>
+      <div class="form-group">
+        <label>Goal Time</label>
+        <input type="text" placeholder="e.g. 3:45:00">
+      </div>
+      <div class="form-group">
+        <label>Plan Start Date</label>
+        <input type="date" value="2026-02-10">
+      </div>
+    </div>
+  </div>
+
+  <!-- Claude AI -->
+  <div class="settings-section">
+    <div class="settings-title">CLAUDE AI</div>
+    <div class="form-group mb-16">
+      <label>Claude API Key</label>
+      <div class="key-input-wrap">
+        <input type="password" value="sk-ant-api03-••••••••••••••••••••••••••••••••">
+        <span class="key-reveal">reveal</span>
+      </div>
+    </div>
+    <div class="form-group mb-16">
+      <label>Model</label>
+      <select>
+        <option>claude-sonnet-4-6 (recommended)</option>
+        <option>claude-opus-4-6 (most capable)</option>
+        <option>claude-haiku-4-5 (fastest)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>System Prompt — Coach Instructions</label>
+      <textarea style="min-height:140px;font-size:12px;line-height:1.6">You are an expert marathon running coach. You have access to the athlete's recent workout data and training plan. Analyze their performance, identify trends, and suggest specific adjustments to upcoming training weeks. Be concise and practical. Focus on realistic goals based on actual performance data.
+
+The athlete is training for a marathon. Key areas to monitor: weekly mileage progression, heart rate trends, recovery, and long run quality. Flag any signs of overtraining or undertraining immediately.</textarea>
+      <div class="prompt-hint">This prompt is sent with every Claude request. Edit it to customize coaching style, add your goals, or include specific constraints.</div>
+    </div>
+    <div class="mt-16">
+      <button class="btn btn-primary">Save Claude Settings</button>
+    </div>
+  </div>
+
+  <!-- Garmin -->
+  <div class="settings-section">
+    <div class="settings-title">GARMIN INTEGRATION</div>
+    <div class="garmin-card mb-16">
+      <div class="garmin-info">
+        <div class="garmin-label">📂 Manual .fit / .gpx Import</div>
+        <div class="garmin-status">Export files from Garmin Connect → upload on the Log page</div>
+      </div>
+      <span style="color:var(--accent);font-size:12px;font-family:'DM Mono',monospace;">✓ Active</span>
+    </div>
+    <div class="garmin-card">
+      <div class="garmin-info">
+        <div class="garmin-label">🔄 Garmin Connect API Sync</div>
+        <div class="garmin-status">Auto-sync workouts from Garmin Fenix 8 via OAuth</div>
+      </div>
+      <span class="coming-soon">Coming Soon</span>
+    </div>
+  </div>
+
+  <!-- Danger zone -->
+  <div class="settings-section">
+    <div class="settings-title" style="color:var(--red)">DANGER ZONE</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-danger">Export All Data</button>
+      <button class="btn btn-danger">Clear All Workouts</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Charts ──
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      backgroundColor: '#1C1C1C',
+      borderColor: '#2C2C2C',
+      borderWidth: 1,
+      titleColor: '#888',
+      bodyColor: '#F0F0F0',
+      padding: 10,
+      titleFont: { family: 'DM Mono', size: 10 },
+      bodyFont: { family: 'DM Mono', size: 12 },
+    }},
+    scales: {
+      x: {
+        grid: { color: '#1C1C1C' },
+        ticks: { color: '#4A4A4A', font: { family: 'DM Mono', size: 10 } }
+      },
+      y: {
+        grid: { color: '#1C1C1C' },
+        ticks: { color: '#4A4A4A', font: { family: 'DM Mono', size: 10 } }
+      }
+    }
+  };
+
+  const weeks = ['W1','W2','W3','W4','W5','W6','W7','W8'];
+
+  new Chart(document.getElementById('mileageChart'), {
+    type: 'bar',
+    data: {
+      labels: weeks,
+      datasets: [{
+        data: [32, 36, 34, 28, 47, 46, 42, 0],
+        backgroundColor: (ctx) => {
+          const i = ctx.dataIndex;
+          if (i === 6) return '#C9F731';
+          return 'rgba(201,247,49,0.25)';
+        },
+        borderRadius: 3,
+        borderSkipped: false,
+      }, {
+        data: [32, 36, 40, 28, 44, 46, 48, 32],
+        type: 'line',
+        borderColor: '#2C2C2C',
+        borderDash: [4, 4],
+        pointRadius: 0,
+        tension: 0.4,
+        borderWidth: 1.5,
+      }]
+    },
+    options: { ...chartDefaults }
+  });
+
+  new Chart(document.getElementById('hrChart'), {
+    type: 'line',
+    data: {
+      labels: weeks.slice(0, 7),
+      datasets: [{
+        data: [144, 142, 148, 140, 139, 143, 138],
+        borderColor: '#C9F731',
+        backgroundColor: 'rgba(201,247,49,0.08)',
+        borderWidth: 2,
+        pointBackgroundColor: '#C9F731',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.4,
+        fill: true,
+      }]
+    },
+    options: { ...chartDefaults }
+  });
+
+  // ── Navigation ──
+  function showPage(id, btn, isMobile = false) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+
+    if (isMobile) {
+      document.querySelectorAll('.bottom-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // sync top nav
+      const idx = ['dashboard','log','plan','settings'].indexOf(id);
+      document.querySelectorAll('.nav-link').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+    } else {
+      document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // sync bottom nav
+      const idx = ['dashboard','log','plan','settings'].indexOf(id);
+      document.querySelectorAll('.bottom-link').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+    }
+
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

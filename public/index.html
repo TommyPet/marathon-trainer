@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathon Trainer — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="/" class="logo"><span class="logo-dot"></span>MARATHON</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+    <a href="/log.html" class="nav-link" data-page="log">Log</a>
+    <a href="/plan.html" class="nav-link" data-page="plan">Training Plan</a>
+    <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav">
+  <a href="/" class="bottom-link" data-page="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dash
+  </a>
+  <a href="/log.html" class="bottom-link" data-page="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Log
+  </a>
+  <a href="/plan.html" class="bottom-link" data-page="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Plan
+  </a>
+  <a href="/settings.html" class="bottom-link" data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    Settings
+  </a>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="page active">
+  <div class="page-title">DASHBOARD</div>
+  <div class="page-sub" id="page-sub">// loading...</div>
+
+  <!-- Countdown -->
+  <div class="countdown-banner">
+    <div>
+      <div class="countdown-label">Days to Marathon</div>
+      <div class="countdown-num" id="countdown-days">--</div>
+      <div class="countdown-suffix" id="countdown-suffix">// loading...</div>
+    </div>
+    <div class="progress-ring-wrap">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="30" fill="none" stroke="#2C2C2C" stroke-width="5"/>
+        <circle id="progress-ring" cx="36" cy="36" r="30" fill="none" stroke="#C9F731" stroke-width="5"
+          stroke-dasharray="188.5"
+          stroke-dashoffset="188.5"
+          stroke-linecap="round"
+          transform="rotate(-90 36 36)"/>
+        <text id="progress-pct" x="36" y="41" text-anchor="middle" font-family="Bebas Neue" font-size="16" fill="#F0F0F0">0%</text>
+      </svg>
+      <div class="progress-meta">
+        <div class="progress-stat" id="progress-week">Plan: <span>--</span></div>
+        <div class="progress-stat" id="progress-status">Status: <span>--</span></div>
+        <div class="progress-stat" id="progress-phase">Phase: <span>--</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">This Week</div>
+      <div class="stat-value" id="stat-this-week">--<span style="font-size:20px;color:var(--text-dim)">km</span></div>
+      <div class="stat-unit" id="stat-this-week-sub">&nbsp;</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Weekly Target</div>
+      <div class="stat-value accent" id="stat-target">--<span style="font-size:20px">km</span></div>
+      <div class="stat-unit" id="stat-target-sub">&nbsp;</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Heart Rate</div>
+      <div class="stat-value" id="stat-hr">--<span style="font-size:16px;color:var(--text-dim)">bpm</span></div>
+      <div class="stat-unit" id="stat-hr-sub">&nbsp;</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total This Plan</div>
+      <div class="stat-value" id="stat-total">--<span style="font-size:20px;color:var(--text-dim)">km</span></div>
+      <div class="stat-unit" id="stat-total-sub">&nbsp;</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">WEEKLY MILEAGE</div>
+        <div class="chart-badge">8 WEEKS</div>
+      </div>
+      <div style="position:relative;height:160px;"><canvas id="mileageChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">AVG HEART RATE</div>
+        <div class="chart-badge">8 WEEKS</div>
+      </div>
+      <div style="position:relative;height:160px;"><canvas id="hrChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Recent Workouts -->
+  <div class="workouts-card">
+    <div class="workouts-header">
+      <h3>RECENT WORKOUTS</h3>
+      <a href="/log.html" class="btn btn-ghost">+ LOG</a>
+    </div>
+    <div id="workouts-table"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const [workouts, settings, plan] = await Promise.all([
+      api.get('/api/workouts'),
+      api.get('/api/settings'),
+      api.get('/api/plan'),
+    ]);
+
+    // ── Settings & countdown ──
+    const marathonDate = settings.marathon_date;
+    const marathonName = settings.marathon_name || 'marathon';
+    let daysToMarathon = '--';
+    if (marathonDate) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(marathonDate + 'T00:00:00');
+      daysToMarathon = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+    }
+    document.getElementById('countdown-days').textContent = daysToMarathon;
+
+    const marathonFormatted = marathonDate
+      ? new Date(marathonDate + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+      : '--';
+    document.getElementById('countdown-suffix').textContent =
+      `// ${marathonName} \u00B7 ${marathonFormatted}`;
+
+    // ── Plan data ──
+    const weeks = Array.isArray(plan) ? plan : (plan.weeks || []);
+    const currentWeek = weeks.find(w => w.is_current);
+    const totalWeeks = weeks.length;
+    const weekNum = currentWeek ? currentWeek.week_number : '--';
+    const phase = currentWeek ? (currentWeek.phase || currentWeek.label || '--') : '--';
+
+    document.getElementById('page-sub').textContent =
+      `// week ${weekNum} of ${totalWeeks} \u00A0\u00B7\u00A0 ${marathonName} \u00A0\u00B7\u00A0 ${marathonDate || '--'}`;
+
+    // Progress ring
+    const pct = totalWeeks > 0 && weekNum !== '--' ? Math.round((weekNum / totalWeeks) * 100) : 0;
+    const circumference = 188.5;
+    const offset = circumference - (circumference * pct / 100);
+    document.getElementById('progress-ring').setAttribute('stroke-dashoffset', offset);
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-week').innerHTML = `Plan: <span>week ${weekNum}/${totalWeeks}</span>`;
+
+    // Current week status
+    const currentStatus = currentWeek ? (currentWeek.status || 'pending') : 'pending';
+    const statusColor = currentStatus === 'on-track' ? 'var(--accent)'
+      : currentStatus === 'behind' ? 'var(--red)'
+      : currentStatus === 'ahead' ? 'var(--blue)' : 'var(--text-dim)';
+    const statusLabel = currentStatus.replace('-', ' ');
+    document.getElementById('progress-status').innerHTML =
+      `Status: <span style="color:${statusColor}">${statusLabel}</span>`;
+    document.getElementById('progress-phase').innerHTML = `Phase: <span>${phase}</span>`;
+
+    // ── Workouts ──
+    const allWorkouts = Array.isArray(workouts) ? workouts : (workouts.workouts || []);
+    // Sort by date descending
+    allWorkouts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    // Current week km
+    let thisWeekKm = 0;
+    let lastWeekKm = 0;
+    if (currentWeek) {
+      const weekStart = currentWeek.week_start;
+      const weekEnd = currentWeek.week_end;
+      allWorkouts.forEach(w => {
+        if (w.date >= weekStart && w.date <= weekEnd) {
+          thisWeekKm += w.distance_km || 0;
+        }
+      });
+      // Last week: find previous week in plan
+      const prevWeek = weeks.find(w => w.week_number === (currentWeek.week_number - 1));
+      if (prevWeek) {
+        allWorkouts.forEach(w => {
+          if (w.date >= prevWeek.week_start && w.date <= prevWeek.week_end) {
+            lastWeekKm += w.distance_km || 0;
+          }
+        });
+      }
+    }
+
+    const weeklyTarget = currentWeek ? (currentWeek.target_distance_km || 0) : 0;
+    const remaining = Math.max(0, weeklyTarget - thisWeekKm);
+    const vsLastWeek = lastWeekKm > 0
+      ? Math.round(((thisWeekKm - lastWeekKm) / lastWeekKm) * 100)
+      : 0;
+    const vsArrow = vsLastWeek >= 0 ? '\u2191' : '\u2193';
+
+    document.getElementById('stat-this-week').innerHTML =
+      `${Math.round(thisWeekKm)}<span style="font-size:20px;color:var(--text-dim)">km</span>`;
+    document.getElementById('stat-this-week-sub').textContent =
+      lastWeekKm > 0 ? `${vsArrow} ${Math.abs(vsLastWeek)}% vs last week` : '';
+
+    document.getElementById('stat-target').innerHTML =
+      `${Math.round(weeklyTarget)}<span style="font-size:20px">km</span>`;
+    document.getElementById('stat-target-sub').textContent =
+      `${remaining.toFixed(1)}km remaining`;
+
+    // Avg HR from last 20 runs with HR data
+    const runsWithHR = allWorkouts
+      .filter(w => (w.type === 'run') && w.avg_heart_rate)
+      .slice(0, 20);
+    const avgHR = runsWithHR.length > 0
+      ? Math.round(runsWithHR.reduce((sum, w) => sum + w.avg_heart_rate, 0) / runsWithHR.length)
+      : '--';
+    const hrZone = avgHR !== '--' && avgHR < 150 ? 'zone 2 \u00B7 good aerobic base'
+      : avgHR !== '--' && avgHR < 165 ? 'zone 3 \u00B7 tempo'
+      : avgHR !== '--' ? 'zone 4 \u00B7 threshold' : '';
+    document.getElementById('stat-hr').innerHTML =
+      `${avgHR}<span style="font-size:16px;color:var(--text-dim)">bpm</span>`;
+    document.getElementById('stat-hr-sub').textContent = hrZone;
+
+    // Total km this plan
+    const planStart = weeks.length > 0 ? weeks[0].week_start : null;
+    const planEnd = weeks.length > 0 ? weeks[weeks.length - 1].week_end : null;
+    let totalKm = 0;
+    if (planStart && planEnd) {
+      allWorkouts.forEach(w => {
+        if (w.date >= planStart && w.date <= planEnd) {
+          totalKm += w.distance_km || 0;
+        }
+      });
+    }
+    document.getElementById('stat-total').innerHTML =
+      `${Math.round(totalKm)}<span style="font-size:20px;color:var(--text-dim)">km</span>`;
+    document.getElementById('stat-total-sub').textContent =
+      `across ${weekNum !== '--' ? weekNum : 0} weeks`;
+
+    // ── Charts ──
+    const chartDefaults = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#1C1C1C',
+        borderColor: '#2C2C2C',
+        borderWidth: 1,
+        titleColor: '#888',
+        bodyColor: '#F0F0F0',
+        padding: 10,
+        titleFont: { family: 'DM Mono', size: 10 },
+        bodyFont: { family: 'DM Mono', size: 12 },
+      }},
+      scales: {
+        x: {
+          grid: { color: '#1C1C1C' },
+          ticks: { color: '#4A4A4A', font: { family: 'DM Mono', size: 10 } }
+        },
+        y: {
+          grid: { color: '#1C1C1C' },
+          ticks: { color: '#4A4A4A', font: { family: 'DM Mono', size: 10 } }
+        }
+      }
+    };
+
+    // Build weekly data for last 8 weeks from the plan
+    const currentIdx = weeks.findIndex(w => w.is_current);
+    const startIdx = Math.max(0, currentIdx - 6);
+    const chartWeeks = weeks.slice(startIdx, startIdx + 8);
+
+    const weekLabels = chartWeeks.map(w => `W${w.week_number}`);
+    const weekActuals = chartWeeks.map(w => {
+      let km = 0;
+      allWorkouts.forEach(wo => {
+        if (wo.date >= w.week_start && wo.date <= w.week_end) {
+          km += wo.distance_km || 0;
+        }
+      });
+      return Math.round(km * 10) / 10;
+    });
+    const weekTargets = chartWeeks.map(w => w.target_distance_km || 0);
+
+    const currentChartIdx = chartWeeks.findIndex(w => w.is_current);
+
+    new Chart(document.getElementById('mileageChart'), {
+      type: 'bar',
+      data: {
+        labels: weekLabels,
+        datasets: [{
+          data: weekActuals,
+          backgroundColor: (ctx) => {
+            return ctx.dataIndex === currentChartIdx ? '#C9F731' : 'rgba(201,247,49,0.25)';
+          },
+          borderRadius: 3,
+          borderSkipped: false,
+        }, {
+          data: weekTargets,
+          type: 'line',
+          borderColor: '#2C2C2C',
+          borderDash: [4, 4],
+          pointRadius: 0,
+          tension: 0.4,
+          borderWidth: 1.5,
+        }]
+      },
+      options: { ...chartDefaults }
+    });
+
+    // HR trend: avg HR per week
+    const weekAvgHRs = chartWeeks.map(w => {
+      const wRuns = allWorkouts.filter(wo =>
+        wo.date >= w.week_start && wo.date <= w.week_end && wo.avg_heart_rate
+      );
+      if (wRuns.length === 0) return null;
+      return Math.round(wRuns.reduce((s, wo) => s + wo.avg_heart_rate, 0) / wRuns.length);
+    });
+    // Only show weeks that have HR data
+    const hrLabels = [];
+    const hrData = [];
+    weekAvgHRs.forEach((hr, i) => {
+      if (hr !== null) {
+        hrLabels.push(weekLabels[i]);
+        hrData.push(hr);
+      }
+    });
+
+    new Chart(document.getElementById('hrChart'), {
+      type: 'line',
+      data: {
+        labels: hrLabels.length > 0 ? hrLabels : weekLabels,
+        datasets: [{
+          data: hrData.length > 0 ? hrData : [],
+          borderColor: '#C9F731',
+          backgroundColor: 'rgba(201,247,49,0.08)',
+          borderWidth: 2,
+          pointBackgroundColor: '#C9F731',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.4,
+          fill: true,
+        }]
+      },
+      options: { ...chartDefaults }
+    });
+
+    // ── Recent Workouts Table ──
+    const recent = allWorkouts.slice(0, 5);
+    const tableEl = document.getElementById('workouts-table');
+
+    if (recent.length === 0) {
+      tableEl.innerHTML = `
+        <div style="padding:40px 20px;text-align:center;color:var(--text-dim);font-family:'DM Mono',monospace;font-size:13px;">
+          No workouts yet. <a href="/log.html" style="color:var(--accent);">Log your first workout</a>
+        </div>`;
+    } else {
+      let html = `
+        <div class="workout-row header-row">
+          <div>Date</div><div>Type</div><div>Distance</div><div>Duration</div><div>Avg HR</div><div>Source</div>
+        </div>`;
+      recent.forEach(w => {
+        const hr = w.avg_heart_rate ? w.avg_heart_rate + ' bpm' : '\u2014';
+        const src = w.source || 'manual';
+        html += `
+        <div class="workout-row">
+          <div class="data-dim">${formatDate(w.date)}</div>
+          <div>${typeBadge(w.type)}</div>
+          <div class="data-num">${formatDistance(w.distance_km)}</div>
+          <div class="data-num">${formatDuration(w.duration_min)}</div>
+          <div class="data-num">${hr}</div>
+          <div class="data-dim" style="font-size:10px">${src}</div>
+        </div>`;
+      });
+      tableEl.innerHTML = html;
+    }
+
+  } catch (err) {
+    console.error('Dashboard load error:', err);
+    document.getElementById('page-sub').textContent = '// failed to load data';
+  }
+});
+</script>
+</body>
+</html>

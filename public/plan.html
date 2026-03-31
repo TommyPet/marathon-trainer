@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathon Trainer — Training Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="/" class="logo"><span class="logo-dot"></span>MARATHON</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+    <a href="/log.html" class="nav-link" data-page="log">Log</a>
+    <a href="/plan.html" class="nav-link" data-page="plan">Training Plan</a>
+    <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav">
+  <a href="/" class="bottom-link" data-page="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dash
+  </a>
+  <a href="/log.html" class="bottom-link" data-page="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Log
+  </a>
+  <a href="/plan.html" class="bottom-link" data-page="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Plan
+  </a>
+  <a href="/settings.html" class="bottom-link" data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    Settings
+  </a>
+</nav>
+
+<!-- TRAINING PLAN -->
+<div class="page active">
+  <div class="page-title">TRAINING PLAN</div>
+  <div class="page-sub">// 16-week marathon program &middot; adaptive &middot; claude-powered</div>
+
+  <div class="plan-table-wrap mb-16">
+    <div class="plan-row header-row">
+      <div>Wk</div><div>Dates</div><div>Focus</div><div>Target km</div><div>Long Run</div><div>Intensity</div><div>Status</div>
+    </div>
+    <div id="plan-rows"></div>
+  </div>
+
+  <!-- Claude Coach Panel -->
+  <div class="claude-panel">
+    <div class="claude-header">
+      <div class="claude-title">
+        <span class="ai-dot"></span>
+        CLAUDE COACH
+      </div>
+      <span id="claude-timestamp" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dimmer)"></span>
+    </div>
+    <div class="claude-body" id="claude-body">
+      Click <strong>Ask Claude</strong> to get a personalised analysis of your training plan based on recent workouts.
+    </div>
+    <div class="claude-footer">
+      <button class="btn btn-primary" id="ask-claude-btn">Ask Claude</button>
+      <button class="btn btn-ghost" id="refresh-plan-btn">Refresh Plan</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let planData = [];
+
+  // ── Render plan rows ──
+  function renderPlan(weeks) {
+    const container = document.getElementById('plan-rows');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    container.innerHTML = weeks.map(week => {
+      const isCurrent = week.is_current;
+      const isFuture = week.status === 'pending' && !isCurrent;
+
+      const rowClass = isCurrent ? 'plan-row current-week' : 'plan-row';
+      const weekNumClass = isCurrent ? 'week-num current' : 'week-num';
+      const weekNumStyle = isFuture ? ' style="color:var(--text-dimmer)"' : '';
+
+      const dates = week.week_start ? formatDate(week.week_start) + '–' + formatDate(week.week_end) : '—';
+      const focus = isCurrent
+        ? '<span style="color:var(--accent);font-size:13px;font-family:\'DM Sans\',sans-serif;">&larr; Current &middot; ' + escHtml(week.notes || '') + '</span>'
+        : '<span class="data-dim">' + escHtml(week.notes || '') + '</span>';
+
+      return '<div class="' + rowClass + '">'
+        + '<div class="' + weekNumClass + '"' + weekNumStyle + '>' + week.week_number + '</div>'
+        + '<div class="data-dim" style="font-size:11px">' + dates + '</div>'
+        + '<div>' + focus + '</div>'
+        + '<div class="data-num">' + (week.target_distance_km != null ? week.target_distance_km + ' km' : '—') + '</div>'
+        + '<div class="data-num">' + (week.long_run_km != null ? week.long_run_km + ' km' : '—') + '</div>'
+        + '<div>' + (week.intensity ? intensityPill(week.intensity) : '—') + '</div>'
+        + '<div>' + (week.status ? statusBadge(week.status) : '—') + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ── Load plan from API ──
+  async function loadPlan() {
+    try {
+      const weeks = await api.get('/api/plan');
+      planData = weeks;
+      renderPlan(weeks);
+    } catch (err) {
+      document.getElementById('plan-rows').innerHTML =
+        '<div style="padding:24px;color:var(--red);font-family:\'DM Mono\',monospace;font-size:12px;">Failed to load plan: ' + escHtml(err.message) + '</div>';
+    }
+  }
+
+  // ── Refresh Plan button ──
+  document.getElementById('refresh-plan-btn').addEventListener('click', () => {
+    loadPlan();
+  });
+
+  // ── Ask Claude button ──
+  document.getElementById('ask-claude-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('ask-claude-btn');
+    const body = document.getElementById('claude-body');
+    const timestamp = document.getElementById('claude-timestamp');
+
+    btn.disabled = true;
+    btn.textContent = 'Thinking...';
+    body.innerHTML = '<span style="color:var(--text-dimmer)">Analysing your training data...</span>';
+
+    try {
+      // Fetch recent workouts (last 28)
+      const workouts = await api.get('/api/workouts');
+      const recent = workouts.slice(-28);
+
+      // Build summary of recent runs
+      const runSummary = recent.map(w =>
+        w.date + ': ' + (w.type || 'run') + ' ' + (w.distance_km || 0) + 'km in ' + (w.duration_min || 0) + 'min' + (w.avg_heart_rate ? ' HR:' + w.avg_heart_rate : '')
+      ).join('\n');
+
+      // Determine current, past, and upcoming weeks
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const currentWeek = planData.find(w => w.is_current);
+      const pastWeeks = planData.filter(w => w.status !== 'pending' && !w.is_current);
+      const upcomingWeeks = planData.filter(w => w.status === 'pending');
+
+      let message = 'Here is my recent training data and plan status. Please analyse and give coaching advice.\n\n';
+      message += '## Recent Runs (last 28)\n' + (runSummary || 'No recent workouts recorded.') + '\n\n';
+
+      if (currentWeek) {
+        message += '## Current Week (Week ' + currentWeek.week_number + ')\n';
+        message += 'Focus: ' + (currentWeek.notes || 'N/A') + ', Target: ' + currentWeek.target_distance_km + 'km, Long Run: ' + currentWeek.long_run_km + 'km, Intensity: ' + currentWeek.intensity + ', Status: ' + currentWeek.status + ', Actual: ' + (currentWeek.actual_km || 0) + 'km\n\n';
+      }
+
+      message += '## Past Weeks Performance\n';
+      pastWeeks.forEach(w => {
+        message += 'Week ' + w.week_number + ': ' + (w.notes || '') + ' — Target ' + w.target_distance_km + 'km, Actual: ' + (w.actual_km || 0) + 'km, Status: ' + w.status + '\n';
+      });
+      message += '\n';
+
+      message += '## Upcoming Weeks\n';
+      upcomingWeeks.slice(0, 6).forEach(w => {
+        message += 'Week ' + w.week_number + ': ' + (w.notes || '') + ' — Target ' + w.target_distance_km + 'km, Intensity: ' + w.intensity + '\n';
+      });
+
+      // POST to Claude API
+      const result = await api.post('/api/claude', { message });
+      const reply = (result.text || result.reply || result.message || '');
+
+      // Format response: newlines to <br>, **bold** to <strong>
+      const formatted = reply
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+      body.innerHTML = formatted;
+
+      // Update timestamp
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      timestamp.textContent = 'Last updated: ' + timeStr;
+
+    } catch (err) {
+      body.innerHTML = '<span style="color:var(--red)">Error: ' + escHtml(err.message) + '</span>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ask Claude';
+    }
+  });
+
+  // ── Initial load ──
+  loadPlan();
+});
+</script>
+</body>
+</html>

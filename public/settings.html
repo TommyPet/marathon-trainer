@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathon Trainer — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="/" class="logo"><span class="logo-dot"></span>MARATHON</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link" data-page="dashboard">Dashboard</a>
+    <a href="/log.html" class="nav-link" data-page="log">Log</a>
+    <a href="/plan.html" class="nav-link" data-page="plan">Training Plan</a>
+    <a href="/settings.html" class="nav-link" data-page="settings">Settings</a>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav">
+  <a href="/" class="bottom-link" data-page="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dash
+  </a>
+  <a href="/log.html" class="bottom-link" data-page="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Log
+  </a>
+  <a href="/plan.html" class="bottom-link" data-page="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Plan
+  </a>
+  <a href="/settings.html" class="bottom-link" data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    Settings
+  </a>
+</nav>
+
+<!-- SETTINGS PAGE -->
+<div class="page active">
+  <div class="page-title">SETTINGS</div>
+  <div class="page-sub">// api keys · marathon config · integrations</div>
+
+  <!-- Success Banner -->
+  <div id="success-banner" class="success-banner" style="display:none;">
+    Settings saved successfully.
+  </div>
+
+  <!-- Marathon Config -->
+  <div class="settings-section">
+    <div class="settings-title">MARATHON CONFIG</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Marathon Date</label>
+        <input type="date" id="marathon_date">
+      </div>
+      <div class="form-group">
+        <label>Marathon Name</label>
+        <input type="text" id="marathon_name">
+      </div>
+      <div class="form-group">
+        <label>Goal Time</label>
+        <input type="text" id="goal_time" placeholder="e.g. 3:45:00">
+      </div>
+      <div class="form-group">
+        <label>Plan Start Date</label>
+        <input type="date" id="plan_start_date">
+      </div>
+    </div>
+    <div class="mt-16">
+      <button class="btn btn-primary" id="btn-save-marathon">Save Marathon Config</button>
+    </div>
+  </div>
+
+  <!-- Claude AI -->
+  <div class="settings-section">
+    <div class="settings-title">CLAUDE AI</div>
+    <div class="form-group mb-16">
+      <label>Claude API Key</label>
+      <div class="key-input-wrap">
+        <input type="password" id="claude_api_key">
+        <span class="key-reveal" id="btn-reveal">reveal</span>
+      </div>
+    </div>
+    <div class="form-group mb-16">
+      <label>Model</label>
+      <select id="claude_model">
+        <option value="claude-sonnet-4-6">claude-sonnet-4-6 (recommended)</option>
+        <option value="claude-opus-4-6">claude-opus-4-6 (most capable)</option>
+        <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001 (fastest)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>System Prompt — Coach Instructions</label>
+      <textarea id="claude_system_prompt" style="min-height:140px;font-size:12px;line-height:1.6"></textarea>
+      <div class="prompt-hint">This prompt is sent with every Claude request. Edit it to customize coaching style, add your goals, or include specific constraints.</div>
+    </div>
+    <div class="mt-16">
+      <button class="btn btn-primary" id="btn-save-claude">Save Claude Settings</button>
+    </div>
+  </div>
+
+  <!-- Garmin Integration -->
+  <div class="settings-section">
+    <div class="settings-title">GARMIN INTEGRATION</div>
+    <div class="garmin-card mb-16">
+      <div class="garmin-info">
+        <div class="garmin-label">Manual .fit / .gpx Import</div>
+        <div class="garmin-status">Export files from Garmin Connect → upload on the Log page</div>
+      </div>
+      <span style="color:var(--accent);font-size:12px;font-family:'DM Mono',monospace;">✓ Active</span>
+    </div>
+    <div class="garmin-card">
+      <div class="garmin-info">
+        <div class="garmin-label">Garmin Connect API Sync</div>
+        <div class="garmin-status">Auto-sync workouts from Garmin Fenix 8 via OAuth</div>
+      </div>
+      <span class="coming-soon">Coming Soon</span>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="settings-section">
+    <div class="settings-title" style="color:var(--red)">DANGER ZONE</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-danger" id="btn-export">Export All Data</button>
+      <button class="btn btn-danger" id="btn-clear">Clear All Workouts</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+<script>
+const DEFAULT_SYSTEM_PROMPT = `You are an expert marathon running coach. You have access to the athlete's recent workout data and training plan. Analyze their performance, identify trends, and suggest specific adjustments to upcoming training weeks. Be concise and practical. Focus on realistic goals based on actual performance data.
+
+The athlete is training for a marathon. Key areas to monitor: weekly mileage progression, heart rate trends, recovery, and long run quality. Flag any signs of overtraining or undertraining immediately.`;
+
+// Elements
+const elMarathonDate = document.getElementById('marathon_date');
+const elMarathonName = document.getElementById('marathon_name');
+const elGoalTime = document.getElementById('goal_time');
+const elPlanStartDate = document.getElementById('plan_start_date');
+const elApiKey = document.getElementById('claude_api_key');
+const elModel = document.getElementById('claude_model');
+const elSystemPrompt = document.getElementById('claude_system_prompt');
+const elBanner = document.getElementById('success-banner');
+
+// Show success banner for 3 seconds
+function showSuccess(msg) {
+  elBanner.textContent = msg || 'Settings saved successfully.';
+  elBanner.style.display = 'block';
+  setTimeout(() => { elBanner.style.display = 'none'; }, 3000);
+}
+
+// Load settings on page load
+async function loadSettings() {
+  try {
+    const s = await api.get('/api/settings');
+    if (s.marathon_date) elMarathonDate.value = s.marathon_date;
+    if (s.marathon_name) elMarathonName.value = s.marathon_name;
+    if (s.goal_time) elGoalTime.value = s.goal_time;
+    if (s.plan_start_date) elPlanStartDate.value = s.plan_start_date;
+    if (s.claude_api_key) elApiKey.value = s.claude_api_key;
+    if (s.claude_model) elModel.value = s.claude_model;
+    elSystemPrompt.value = s.claude_system_prompt || DEFAULT_SYSTEM_PROMPT;
+  } catch (e) {
+    console.error('Failed to load settings:', e);
+    elSystemPrompt.value = DEFAULT_SYSTEM_PROMPT;
+  }
+}
+
+// Save Marathon Config
+document.getElementById('btn-save-marathon').addEventListener('click', async () => {
+  try {
+    await api.put('/api/settings', {
+      marathon_date: elMarathonDate.value,
+      marathon_name: elMarathonName.value,
+      goal_time: elGoalTime.value,
+      plan_start_date: elPlanStartDate.value
+    });
+    showSuccess('Marathon config saved.');
+  } catch (e) {
+    alert('Error saving marathon config: ' + e.message);
+  }
+});
+
+// Save Claude Settings
+document.getElementById('btn-save-claude').addEventListener('click', async () => {
+  try {
+    await api.put('/api/settings', {
+      claude_api_key: elApiKey.value,
+      claude_model: elModel.value,
+      claude_system_prompt: elSystemPrompt.value
+    });
+    showSuccess('Claude settings saved.');
+  } catch (e) {
+    alert('Error saving Claude settings: ' + e.message);
+  }
+});
+
+// Reveal / hide API key
+document.getElementById('btn-reveal').addEventListener('click', () => {
+  const inp = elApiKey;
+  const btn = document.getElementById('btn-reveal');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    btn.textContent = 'hide';
+  } else {
+    inp.type = 'password';
+    btn.textContent = 'reveal';
+  }
+});
+
+// Export All Data
+document.getElementById('btn-export').addEventListener('click', async () => {
+  try {
+    const workouts = await api.get('/api/workouts');
+    const blob = new Blob([JSON.stringify(workouts, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'marathon-trainer-workouts.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert('Export failed: ' + e.message);
+  }
+});
+
+// Clear All Workouts
+document.getElementById('btn-clear').addEventListener('click', async () => {
+  if (!confirm('Are you sure you want to delete ALL workouts? This cannot be undone.')) return;
+  try {
+    const workouts = await api.get('/api/workouts');
+    for (const w of workouts) {
+      await api.delete('/api/workouts/' + w.id);
+    }
+    showSuccess('All workouts cleared.');
+  } catch (e) {
+    alert('Error clearing workouts: ' + e.message);
+  }
+});
+
+// Init
+loadSettings();
+</script>
+</body>
+</html>
